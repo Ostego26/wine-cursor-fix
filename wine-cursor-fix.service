@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Rolice International LLC (dba Rolice Labs).
+# SPDX-License-Identifier: MIT
+[Unit]
+Description=Restore the mouse cursor over Wine WebView2 windows (WineHQ bug 58922 workaround)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+# Recommended: do NOT enable this unit. Let the app's launcher run
+#   systemctl --user start wine-cursor-fix.service   (before wine)
+#   systemctl --user stop  wine-cursor-fix.service   (after `wineserver -w`)
+# so it runs only while the app does. The [Install] section below is for the
+# always-on alternative (`systemctl --user enable --now wine-cursor-fix.service`).
+
+[Service]
+# Adjust if your X display is not :0, or import it with
+#   systemctl --user import-environment DISPLAY
+Environment=DISPLAY=:0
+# Environment=WINE_CURSOR_FIX_TARGETS=stamps.exe,msedgewebview2.exe
+ExecStart=/usr/bin/python3 -I %h/.local/bin/wine-cursor-fix.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
